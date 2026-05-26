@@ -32,77 +32,74 @@
   --color-ring: var(--ring);
   --color-neon: var(--neon);
   --color-neon-2: var(--neon-2);
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Space Grotesk', 'Inter', sans-serif;
+  --font-sans: 'Pin Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Pin Sans', -apple-system, 'Helvetica Neue', Arial, sans-serif;
 }
 
 :root {
+  /* Pinterest-inspired tokens */
   --radius: 1rem;
-  --background: oklch(0.16 0.03 270);
-  --foreground: oklch(0.98 0.005 270);
-  --card: oklch(0.22 0.04 270 / 60%);
-  --card-foreground: oklch(0.98 0.005 270);
-  --popover: oklch(0.20 0.04 270);
-  --popover-foreground: oklch(0.98 0.005 270);
-  --primary: oklch(0.70 0.22 295);
-  --primary-foreground: oklch(0.10 0.02 270);
-  --secondary: oklch(0.28 0.05 270);
-  --secondary-foreground: oklch(0.98 0.005 270);
-  --muted: oklch(0.25 0.03 270);
-  --muted-foreground: oklch(0.72 0.03 270);
-  --accent: oklch(0.30 0.10 280);
-  --accent-foreground: oklch(0.98 0.005 270);
-  --destructive: oklch(0.62 0.24 27);
-  --destructive-foreground: oklch(0.98 0.005 270);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 8%);
-  --ring: oklch(0.70 0.22 295);
-  --neon: oklch(0.72 0.22 295);
-  --neon-2: oklch(0.72 0.20 240);
+  --background: oklch(0.985 0.005 80);          /* warm off-white #fbfbf9 */
+  --foreground: oklch(0.18 0.015 340);          /* #211922 ink */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.18 0.015 340);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0.015 340);
+  --primary: oklch(0.58 0.23 27);               /* Pinterest red #e60023 */
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.96 0.006 80);
+  --secondary-foreground: oklch(0.18 0.015 340);
+  --muted: oklch(0.96 0.004 80);
+  --muted-foreground: oklch(0.45 0.015 340);
+  --accent: oklch(0.94 0.01 80);
+  --accent-foreground: oklch(0.18 0.015 340);
+  --destructive: oklch(0.58 0.23 27);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.18 0.015 340 / 10%);
+  --input: oklch(0.18 0.015 340 / 8%);
+  --ring: oklch(0.58 0.23 27);
+  --neon: oklch(0.58 0.23 27);                  /* red accent */
+  --neon-2: oklch(0.42 0.16 270);               /* deep blue #2b48d4 */
 
-  --gradient-primary: linear-gradient(135deg, oklch(0.70 0.22 295), oklch(0.72 0.20 240));
-  --gradient-soft: linear-gradient(135deg, oklch(0.70 0.22 295 / 0.18), oklch(0.72 0.20 240 / 0.18));
-  --gradient-radial: radial-gradient(circle at 50% 0%, oklch(0.70 0.22 295 / 0.25), transparent 60%);
-  --shadow-glow: 0 0 40px -8px oklch(0.70 0.22 295 / 0.55), 0 0 80px -20px oklch(0.72 0.20 240 / 0.40);
-  --shadow-card: 0 8px 40px -12px oklch(0 0 0 / 0.6);
+  --gradient-primary: linear-gradient(180deg, oklch(0.62 0.23 27), oklch(0.54 0.23 27));
+  --gradient-soft: linear-gradient(135deg, oklch(0.58 0.23 27 / 0.08), oklch(0.42 0.16 270 / 0.06));
+  --gradient-radial: radial-gradient(circle at 50% 0%, oklch(0.58 0.23 27 / 0.10), transparent 60%);
+  --shadow-glow: 0 8px 24px -8px oklch(0.58 0.23 27 / 0.35);
+  --shadow-card: 0 1px 2px oklch(0 0 0 / 0.04), 0 8px 24px -10px oklch(0 0 0 / 0.10);
 }
 
-.dark { color-scheme: dark; }
+.dark { color-scheme: light; }
 
 @layer base {
   * { border-color: var(--color-border); }
-  html { color-scheme: dark; }
+  html { color-scheme: light; }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
-    background-image:
-      radial-gradient(ellipse 80% 50% at 50% -10%, oklch(0.70 0.22 295 / 0.20), transparent),
-      radial-gradient(ellipse 60% 40% at 100% 50%, oklch(0.72 0.20 240 / 0.15), transparent),
-      radial-gradient(ellipse 60% 40% at 0% 80%, oklch(0.70 0.22 295 / 0.12), transparent);
-    background-attachment: fixed;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
   }
-  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
+  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; font-weight: 700; }
 }
 
 @layer utilities {
   .glass {
-    background: oklch(0.22 0.04 270 / 0.45);
-    backdrop-filter: blur(20px) saturate(140%);
-    -webkit-backdrop-filter: blur(20px) saturate(140%);
-    border: 1px solid oklch(1 0 0 / 0.08);
+    background: oklch(1 0 0 / 0.85);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid oklch(0.18 0.015 340 / 0.06);
+    box-shadow: var(--shadow-card);
   }
   .glass-strong {
-    background: oklch(0.18 0.04 270 / 0.75);
-    backdrop-filter: blur(28px) saturate(160%);
-    -webkit-backdrop-filter: blur(28px) saturate(160%);
-    border: 1px solid oklch(1 0 0 / 0.10);
+    background: oklch(1 0 0 / 0.96);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid oklch(0.18 0.015 340 / 0.08);
+    box-shadow: var(--shadow-card);
   }
   .gradient-text {
-    background: var(--gradient-primary);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: oklch(0.58 0.23 27);
   }
   .gradient-border {
     position: relative;
@@ -112,7 +109,7 @@
     position: absolute; inset: 0;
     padding: 1px;
     border-radius: inherit;
-    background: var(--gradient-primary);
+    background: linear-gradient(135deg, oklch(0.58 0.23 27 / 0.4), oklch(0.42 0.16 270 / 0.3));
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor; mask-composite: exclude;
     pointer-events: none;
@@ -120,10 +117,16 @@
   .glow { box-shadow: var(--shadow-glow); }
   .grid-bg {
     background-image:
-      linear-gradient(oklch(1 0 0 / 0.04) 1px, transparent 1px),
-      linear-gradient(90deg, oklch(1 0 0 / 0.04) 1px, transparent 1px);
+      linear-gradient(oklch(0.18 0.015 340 / 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, oklch(0.18 0.015 340 / 0.04) 1px, transparent 1px);
     background-size: 48px 48px;
     mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 40%, transparent 80%);
+  }
+  .pin-shadow {
+    box-shadow: 0 1px 2px oklch(0 0 0 / 0.06), 0 12px 32px -12px oklch(0 0 0 / 0.18);
+  }
+  .btn-pill {
+    border-radius: 9999px;
   }
 }
 

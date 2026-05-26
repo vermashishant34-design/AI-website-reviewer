@@ -1,31 +1,29 @@
-import { Github, Twitter, Linkedin, Sparkles } from "lucide-react";
+import { Github, Twitter, Linkedin } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="mt-32 border-t border-border/50">
+    <footer className="mt-24 border-t border-[color:var(--border)] bg-white">
       <div className="mx-auto max-w-7xl px-6 py-12">
         <div className="grid gap-10 md:grid-cols-4">
           <div>
             <div className="flex items-center gap-2">
-              <div className="grid h-8 w-8 place-items-center rounded-lg bg-[image:var(--gradient-primary)]">
-                <Sparkles className="h-4 w-4 text-primary-foreground" />
-              </div>
-              <span className="font-display font-semibold">AI Website Reviewer</span>
+              <div className="grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground font-bold">P</div>
+              <span className="font-display text-lg font-bold text-foreground">Pin<span className="text-primary">Review</span></span>
             </div>
             <p className="mt-3 max-w-xs text-sm text-muted-foreground">
-              AI-powered audits for UX, SEO, and accessibility — in seconds.
+              AI-powered audits for UX, SEO and accessibility — pinned to a board you actually want to use.
             </p>
           </div>
           <FooterCol title="Product" links={["Features", "Demo", "Pricing", "Changelog"]} />
           <FooterCol title="Company" links={["About", "Blog", "Contact", "Careers"]} />
           <FooterCol title="Legal" links={["Terms", "Privacy", "Cookies", "Security"]} />
         </div>
-        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-border/50 pt-6 sm:flex-row">
-          <p className="text-xs text-muted-foreground">© {new Date().getFullYear()} AI Website Reviewer. All rights reserved.</p>
+        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-[color:var(--border)] pt-6 sm:flex-row">
+          <p className="text-xs text-muted-foreground">© {new Date().getFullYear()} PinReview. All rights reserved.</p>
           <div className="flex items-center gap-3 text-muted-foreground">
-            <a href="#" className="transition hover:text-foreground"><Twitter className="h-4 w-4" /></a>
-            <a href="#" className="transition hover:text-foreground"><Github className="h-4 w-4" /></a>
-            <a href="#" className="transition hover:text-foreground"><Linkedin className="h-4 w-4" /></a>
+            <a href="#" aria-label="Twitter" className="grid h-8 w-8 place-items-center rounded-full transition hover:bg-[color:var(--muted)] hover:text-foreground"><Twitter className="h-4 w-4" /></a>
+            <a href="#" aria-label="GitHub" className="grid h-8 w-8 place-items-center rounded-full transition hover:bg-[color:var(--muted)] hover:text-foreground"><Github className="h-4 w-4" /></a>
+            <a href="#" aria-label="LinkedIn" className="grid h-8 w-8 place-items-center rounded-full transition hover:bg-[color:var(--muted)] hover:text-foreground"><Linkedin className="h-4 w-4" /></a>
           </div>
         </div>
       </div>
@@ -36,10 +34,10 @@ export function Footer() {
 function FooterCol({ title, links }: { title: string; links: string[] }) {
   return (
     <div>
-      <h4 className="text-sm font-semibold">{title}</h4>
+      <h4 className="text-sm font-bold text-foreground">{title}</h4>
       <ul className="mt-3 space-y-2">
         {links.map((l) => (
-          <li key={l}><a href="#" className="text-sm text-muted-foreground transition hover:text-foreground">{l}</a></li>
+          <li key={l}><a href="#" className="text-sm text-muted-foreground transition hover:text-primary">{l}</a></li>
         ))}
       </ul>
     </div>
