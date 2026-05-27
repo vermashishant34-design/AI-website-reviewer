@@ -4,4 +4,15 @@
   "compatibility_date": "2025-09-24",
   "compatibility_flags": ["nodejs_compat"],
   "main": "src/server.ts",
+  "vars": {
+    "NODE_ENV": "production",
+    "PLAYWRIGHT_BROWSERS_PATH": "0",
+    "NEXT_PUBLIC_SUPABASE_STORAGE_BUCKET": "screenshots",
+    "NEXT_PUBLIC_SITE_NAME": "Lumina AI",
+    "VITE_SUPABASE_STORAGE_BUCKET": "screenshots",
+    "VITE_SITE_NAME": "Lumina AI"
+  },
+  "build": {
+    "command": "npm run build"
+  }
 }
