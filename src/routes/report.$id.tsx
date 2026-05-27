@@ -1,25 +1,63 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
-  Eye, Globe, Accessibility, Zap, Wand2, Download, ExternalLink, Sparkles, ArrowRight,
-  ShoppingBag, Star, TrendingUp, CheckCircle2, AlertTriangle,
+  Eye,
+  Globe,
+  Accessibility,
+  Zap,
+  Wand2,
+  Download,
+  ExternalLink,
+  Sparkles,
+  ArrowRight,
+  ShoppingBag,
+  Star,
+  TrendingUp,
+  CheckCircle2,
+  AlertTriangle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Background } from "@/components/site/Background";
 import { Navbar } from "@/components/site/Navbar";
-import { Footer } from "@/components/site/Footer";
+import CategoryBreakdown from "@/components/site/CategoryBreakdown";
+import { useAuth } from "@/components/site/AuthProvider";
 import { ScoreCard } from "@/components/site/ScoreCard";
+import { fetchJson } from "@/lib/api-client";
 import { mockScores, mockSuggestions, mockTrend } from "@/lib/mock-data";
-import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, RadialBar, RadialBarChart, PolarAngleAxis } from "recharts";
+import {
+  Area,
+  AreaChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  RadialBar,
+  RadialBarChart,
+  PolarAngleAxis,
+} from "recharts";
 
 export const Route = createFileRoute("/report/$id")({
   component: ReportPage,
 });
 
-const categories = [
+const createCategoryData = (scores: {
+  ux: number;
+  seo: number;
+  accessibility: number;
+  performance: number;
+}) => [
   {
-    key: "ux", label: "UX", score: mockScores.ux, icon: Eye,
+    key: "ux",
+    label: "UX",
+    score: scores.ux,
+    icon: Eye,
     color: "oklch(0.62 0.18 25)",
     items: [
       { label: "Visual hierarchy", value: 84 },
@@ -29,7 +67,10 @@ const categories = [
     ],
   },
   {
-    key: "seo", label: "SEO", score: mockScores.seo, icon: Globe,
+    key: "seo",
+    label: "SEO",
+    score: scores.seo,
+    icon: Globe,
     color: "oklch(0.62 0.16 250)",
     items: [
       { label: "Meta tags", value: 60 },
@@ -39,7 +80,10 @@ const categories = [
     ],
   },
   {
-    key: "a11y", label: "Accessibility", score: mockScores.accessibility, icon: Accessibility,
+    key: "a11y",
+    label: "Accessibility",
+    score: scores.accessibility,
+    icon: Accessibility,
     color: "oklch(0.6 0.17 150)",
     items: [
       { label: "Color contrast", value: 68 },
@@ -49,7 +93,10 @@ const categories = [
     ],
   },
   {
-    key: "mobile", label: "Mobile", score: mockScores.performance, icon: Zap,
+    key: "mobile",
+    label: "Mobile",
+    score: scores.performance,
+    icon: Zap,
     color: "oklch(0.65 0.17 60)",
     items: [
       { label: "Viewport scaling", value: 92 },
@@ -62,7 +109,182 @@ const categories = [
 
 function ReportPage() {
   const { id } = Route.useParams();
-  const overall = Math.round((mockScores.ux + mockScores.seo + mockScores.accessibility + mockScores.performance) / 4);
+  const auth = useAuth();
+
+  useEffect(() => {
+    if (id !== "demo" && !auth.isAuthenticated) {
+      auth.showAuthModal({ redirect: `/report/${id}` });
+    }
+  }, [id, auth]);
+
+  const mockDemoReport = {
+    id: "demo",
+    website_url: "https://example.com",
+    status: "completed",
+    overall_score: 79,
+    created_at: new Date().toISOString(),
+    analysis_results: [
+      {
+        ux_score: 82,
+        seo_score: 71,
+        accessibility_score: 76,
+        performance_score: 88,
+        insights:
+          "The website has a clean, modern design with good visual hierarchy. The hero section is prominent and draws attention effectively. Navigation is intuitive, but could benefit from more descriptive labels.",
+        recommendations:
+          "1. Improve color contrast for secondary text to meet WCAG AA standards. 2. Add more descriptive alt text to images. 3. Optimize image loading with lazy loading. 4. Add clear call-to-action buttons above the fold on all pages.",
+      },
+    ],
+    screenshots: [
+      { image_url: "https://via.placeholder.com/1200x800", device_type: "desktop" },
+      { image_url: "https://via.placeholder.com/800x1200", device_type: "mobile" },
+    ],
+  };
+
+  const {
+    data: report,
+    isLoading,
+    error,
+  } = useQuery({
+    queryKey: ["report", id],
+    queryFn: async () => {
+      if (!id) throw new Error("Missing report id");
+      if (id === "demo") {
+        return mockDemoReport;
+      }
+      const body = await fetchJson<{
+        report: {
+          id: string;
+          website_url: string;
+          status: string;
+          overall_score: number | null;
+          created_at: string;
+          analysis_results: Array<{
+            ux_score: number;
+            seo_score: number;
+            accessibility_score: number;
+            performance_score: number;
+            insights: string;
+            recommendations: string;
+          }>;
+          screenshots: Array<{ image_url: string; device_type: string }>;
+        };
+      }>(`/api/reports/${id}`);
+      return body.report;
+    },
+    enabled: !!id,
+    retry: false,
+  });
+
+  const result = report?.analysis_results?.[0];
+  const scores = result
+    ? {
+        ux: result.ux_score,
+        seo: result.seo_score,
+        accessibility: result.accessibility_score,
+        performance: result.performance_score,
+      }
+    : mockScores;
+
+  const categoryData = createCategoryData(scores);
+  const overall =
+    report?.overall_score ??
+    Math.round((scores.ux + scores.seo + scores.accessibility + scores.performance) / 4);
+
+  const displayReport = report || mockDemoReport;
+
+  const generateLovablePrompt = () => {
+    const prompt = `Generate a modern, responsive website with the following improvements based on this audit report:
+
+Overall Score: ${overall}/100
+UX Score: ${scores.ux}/100
+SEO Score: ${scores.seo}/100
+Accessibility Score: ${scores.accessibility}/100
+Performance Score: ${scores.performance}/100
+
+Key Improvements Needed:
+${result?.insights || "Improve visual hierarchy and user experience"}
+
+Recommendations:
+${result?.recommendations || "1. Improve color contrast for accessibility. 2. Optimize image loading. 3. Add clear CTAs. 4. Improve mobile responsiveness."}
+
+Please create a beautiful, modern website with excellent UX, SEO, accessibility, and performance.`;
+
+    navigator.clipboard.writeText(prompt);
+    alert("Lovable prompt copied to clipboard!");
+  };
+
+  const exportPDF = () => {
+    const content = `
+LUMINA AI WEBSITE AUDIT REPORT
+===============================
+Website: ${displayReport?.website_url || "Demo Report"}
+Date: ${new Date().toLocaleDateString()}
+Overall Score: ${overall}/100
+
+SCORES
+------
+UX: ${scores.ux}/100
+SEO: ${scores.seo}/100
+Accessibility: ${scores.accessibility}/100
+Performance: ${scores.performance}/100
+
+INSIGHTS
+--------
+${result?.insights || "The website has a clean design with good potential."}
+
+RECOMMENDATIONS
+---------------
+${result?.recommendations || "1. Improve accessibility features. 2. Optimize performance. 3. Enhance SEO. 4. Improve UX elements."}
+    `.trim();
+
+    const blob = new Blob([content], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `audit-report-${id}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  if (isLoading && id !== "demo") {
+    return (
+      <div className="relative min-h-screen">
+        <Background />
+        <Navbar />
+        <main className="mx-auto max-w-7xl px-6 pt-10 pb-20">
+          <div className="glass animate-pulse rounded-3xl p-8">
+            <div className="h-8 w-3/4 bg-slate-300/40 rounded-full mb-6" />
+            <div className="h-64 bg-slate-300/40 rounded-3xl" />
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (error && id !== "demo") {
+    return (
+      <div className="relative min-h-screen">
+        <Background />
+        <Navbar />
+        <main className="mx-auto max-w-7xl px-6 pt-10 pb-20">
+          <div className="glass rounded-3xl p-8 text-center">
+            <AlertTriangle className="mx-auto h-12 w-12 text-rose-500" />
+            <h1 className="mt-4 text-2xl font-semibold text-foreground">Unable to load report</h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {error instanceof Error ? error.message : "Something went wrong."}
+            </p>
+            <Link
+              to="/dashboard"
+              className="mt-6 inline-flex items-center justify-center rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+            >
+              Back to dashboard
+            </Link>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="relative min-h-screen">
@@ -73,89 +295,43 @@ function ReportPage() {
         {/* Header */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <div className="text-xs uppercase tracking-wider text-muted-foreground">Report · {id}</div>
-            <h1 className="font-display mt-1 text-3xl font-semibold tracking-tight md:text-4xl">acme.com</h1>
-            <a href="#" className="mt-1 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-              https://acme.com <ExternalLink className="h-3 w-3" />
-            </a>
+            <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-wider text-muted-foreground">
+              <span>Report · {id}</span>
+              <span className="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-700">
+                {displayReport.status ?? "pending"}
+              </span>
+            </div>
+            <h1 className="font-display mt-1 text-3xl font-semibold tracking-tight md:text-4xl">
+              {displayReport.website_url ?? "Untitled report"}
+            </h1>
+            {displayReport.website_url && (
+              <a
+                href={displayReport.website_url}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-1 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+              >
+                {displayReport.website_url.replace(/(^https?:\/\/)|\/$/g, "")}{" "}
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            )}
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" className="rounded-full"><Download className="mr-2 h-4 w-4" /> Export PDF</Button>
-            <Button className="btn-pill bg-primary text-primary-foreground hover:bg-primary/90">
-              <Sparkles className="mr-2 h-4 w-4" /> Generate Lovable Prompt
+            <Button variant="outline" className="rounded-full" onClick={exportPDF}>
+              <Download className="mr-2 h-4 w-4" /> Export Report
+            </Button>
+            <Button
+              className="btn-pill bg-primary text-primary-foreground hover:bg-primary/90"
+              onClick={generateLovablePrompt}
+            >
+              <Sparkles className="mr-2 h-4 w-4" /> Generate Prompt
             </Button>
           </div>
         </div>
 
         {/* Top area */}
         <div className="mt-8 grid gap-6 lg:grid-cols-5">
-          {/* Site Preview Mockup */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-            className="rounded-2xl bg-white p-2 pin-shadow ring-1 ring-[color:var(--border)] lg:col-span-3"
-          >
-            <div className="aspect-video relative overflow-hidden rounded-xl bg-gradient-to-br from-rose-50 via-white to-amber-50">
-              {/* browser chrome */}
-              <div className="flex items-center gap-1.5 border-b border-black/5 bg-white/70 px-3 py-2 backdrop-blur">
-                <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
-                <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                <div className="mx-auto rounded-full bg-black/5 px-3 py-0.5 text-[10px] text-muted-foreground">acme.com</div>
-              </div>
-              {/* fake site */}
-              <div className="p-5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="grid h-7 w-7 place-items-center rounded-lg bg-primary text-white text-xs font-bold">A</div>
-                    <span className="text-sm font-semibold text-foreground">Acme</span>
-                  </div>
-                  <div className="hidden gap-3 text-[11px] text-muted-foreground sm:flex">
-                    <span>Shop</span><span>Stories</span><span>About</span>
-                  </div>
-                  <div className="h-6 w-6 rounded-full bg-black/10" />
-                </div>
-
-                <div className="mt-4 grid grid-cols-5 gap-3">
-                  <div className="col-span-3 rounded-lg bg-gradient-to-br from-primary/15 to-amber-200/40 p-4">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-primary">New drop</div>
-                    <div className="font-display mt-1 text-base font-bold leading-tight text-foreground">
-                      Soft minimal essentials, made to last.
-                    </div>
-                    <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[10px] font-semibold text-white">
-                      Shop now <ArrowRight className="h-2.5 w-2.5" />
-                    </div>
-                    <div className="mt-3 flex items-center gap-2 text-[10px] text-muted-foreground">
-                      <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                      <span>4.8 · 2.1k reviews</span>
-                    </div>
-                  </div>
-                  <div className="col-span-2 space-y-2">
-                    {[
-                      { name: "Linen tee", price: "$48" },
-                      { name: "Wide trouser", price: "$92" },
-                      { name: "Canvas tote", price: "$36" },
-                    ].map((p) => (
-                      <div key={p.name} className="flex items-center gap-2 rounded-md bg-white/80 p-2 ring-1 ring-black/5">
-                        <div className="h-8 w-8 rounded bg-gradient-to-br from-stone-200 to-stone-300" />
-                        <div className="flex-1">
-                          <div className="text-[11px] font-medium text-foreground">{p.name}</div>
-                          <div className="text-[10px] text-muted-foreground">{p.price}</div>
-                        </div>
-                        <ShoppingBag className="h-3 w-3 text-muted-foreground" />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-              {/* scan overlay */}
-              <motion.div
-                aria-hidden
-                initial={{ y: "-100%" }} animate={{ y: "120%" }}
-                transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
-                className="pointer-events-none absolute inset-x-0 h-12 bg-gradient-to-b from-transparent via-primary/20 to-transparent"
-              />
-            </div>
-          </motion.div>
+          {/* Mock preview removed — using the detailed Category breakdown below */}
 
           {/* Overall score */}
           <div className="relative overflow-hidden rounded-2xl bg-white p-6 pin-shadow ring-1 ring-[color:var(--border)] lg:col-span-2">
@@ -163,9 +339,19 @@ function ReportPage() {
             <div className="mt-2 flex items-center gap-4">
               <div className="h-32 w-32">
                 <ResponsiveContainer width="100%" height="100%">
-                  <RadialBarChart innerRadius="75%" outerRadius="100%" data={[{ value: overall, fill: "oklch(0.58 0.23 27)" }]} startAngle={90} endAngle={-270}>
+                  <RadialBarChart
+                    innerRadius="75%"
+                    outerRadius="100%"
+                    data={[{ value: overall, fill: "oklch(0.58 0.23 27)" }]}
+                    startAngle={90}
+                    endAngle={-270}
+                  >
                     <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
-                    <RadialBar dataKey="value" cornerRadius={20} background={{ fill: "oklch(0.95 0.01 80)" }} />
+                    <RadialBar
+                      dataKey="value"
+                      cornerRadius={20}
+                      background={{ fill: "oklch(0.95 0.01 80)" }}
+                    />
                   </RadialBarChart>
                 </ResponsiveContainer>
               </div>
@@ -187,8 +373,20 @@ function ReportPage() {
                     </linearGradient>
                   </defs>
                   <XAxis dataKey="name" hide />
-                  <Tooltip contentStyle={{ background: "white", border: "1px solid oklch(0.92 0.01 80)", borderRadius: 8 }} />
-                  <Area type="monotone" dataKey="score" stroke="oklch(0.58 0.23 27)" fill="url(#ag)" strokeWidth={2} />
+                  <Tooltip
+                    contentStyle={{
+                      background: "white",
+                      border: "1px solid oklch(0.92 0.01 80)",
+                      borderRadius: 8,
+                    }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="score"
+                    stroke="oklch(0.58 0.23 27)"
+                    fill="url(#ag)"
+                    strokeWidth={2}
+                  />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -197,30 +395,56 @@ function ReportPage() {
 
         {/* Score cards */}
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <ScoreCard label="UX" score={mockScores.ux} icon={<Eye className="h-4 w-4" />} />
-          <ScoreCard label="SEO" score={mockScores.seo} icon={<Globe className="h-4 w-4" />} />
-          <ScoreCard label="Accessibility" score={mockScores.accessibility} icon={<Accessibility className="h-4 w-4" />} />
-          <ScoreCard label="Performance" score={mockScores.performance} icon={<Zap className="h-4 w-4" />} />
+          <ScoreCard label="UX" score={scores.ux} icon={<Eye className="h-4 w-4" />} />
+          <ScoreCard label="SEO" score={scores.seo} icon={<Globe className="h-4 w-4" />} />
+          <ScoreCard
+            label="Accessibility"
+            score={scores.accessibility}
+            icon={<Accessibility className="h-4 w-4" />}
+          />
+          <ScoreCard
+            label="Performance"
+            score={scores.performance}
+            icon={<Zap className="h-4 w-4" />}
+          />
         </div>
 
-        {/* Vertical bar diagram for all categories */}
-        <section className="mt-10 rounded-2xl bg-white p-6 pin-shadow ring-1 ring-[color:var(--border)] sm:p-8">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <h2 className="font-display text-2xl font-bold tracking-tight">Category breakdown</h2>
-              <p className="text-sm text-muted-foreground">Compare UX, SEO, Accessibility and Mobile side by side.</p>
-            </div>
-            <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
-              <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-emerald-500" />≥ 85</span>
-              <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-amber-500" />70–84</span>
-              <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-rose-500" />&lt; 70</span>
-            </div>
-          </div>
+        {/* Category breakdown (from backend scores) */}
+        <div className="mt-8 grid gap-4 lg:grid-cols-2">
+          {categoryData.map((cat, index) => (
+            <VerticalBar key={cat.key} cat={cat} delay={index * 0.06} />
+          ))}
+        </div>
 
-          <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
-            {categories.map((cat, i) => <VerticalBar key={cat.key} cat={cat} delay={i * 0.1} />)}
-          </div>
-        </section>
+        {displayReport?.screenshots?.length ? (
+          <section className="mt-8 rounded-2xl bg-white p-6 pin-shadow ring-1 ring-[color:var(--border)] sm:p-8">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <h2 className="font-display text-2xl font-bold tracking-tight">Screenshots</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Visual context from desktop and mobile renders.
+                </p>
+              </div>
+            </div>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              {displayReport.screenshots.map((screenshot) => (
+                <div
+                  key={`${screenshot.device_type}-${screenshot.image_url}`}
+                  className="overflow-hidden rounded-3xl border border-border bg-slate-950"
+                >
+                  <img
+                    src={screenshot.image_url}
+                    alt={`${screenshot.device_type} screenshot`}
+                    className="h-72 w-full object-cover"
+                  />
+                  <div className="border-t border-border bg-slate-950/80 px-4 py-3 text-sm text-muted-foreground">
+                    {screenshot.device_type} screenshot
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         {/* AI suggestions BELOW the diagram */}
         <section className="mt-8 rounded-2xl bg-white p-6 pin-shadow ring-1 ring-[color:var(--border)] sm:p-8">
@@ -228,23 +452,50 @@ function ReportPage() {
             <Wand2 className="h-5 w-5 text-primary" />
             <h2 className="font-display text-2xl font-bold tracking-tight">AI Suggestions</h2>
           </div>
-          <p className="mt-1 text-sm text-muted-foreground">Prioritized fixes generated from the four categories above.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Prioritized fixes generated from the four categories above.
+          </p>
 
           <Accordion type="single" collapsible className="mt-5 space-y-2">
-            {mockSuggestions.map((s, i) => {
-              const tone = s.impact === "High" ? "bg-rose-50 text-rose-700" : s.impact === "Medium" ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700";
+            {(result
+              ? [
+                  { title: "Insights", impact: "High", desc: result.insights },
+                  { title: "Recommendations", impact: "Medium", desc: result.recommendations },
+                ]
+              : mockSuggestions
+            ).map((s, i) => {
+              const tone =
+                s.impact === "High"
+                  ? "bg-rose-50 text-rose-700"
+                  : s.impact === "Medium"
+                    ? "bg-amber-50 text-amber-700"
+                    : "bg-emerald-50 text-emerald-700";
               return (
-                <AccordionItem key={s.title} value={`s-${i}`} className="rounded-xl border border-[color:var(--border)] px-4 data-[state=open]:bg-[color:var(--muted)]/40">
+                <AccordionItem
+                  key={`${s.title}-${i}`}
+                  value={`s-${i}`}
+                  className="rounded-xl border border-[color:var(--border)] px-4 data-[state=open]:bg-[color:var(--muted)]/40"
+                >
                   <AccordionTrigger className="hover:no-underline">
                     <div className="flex flex-1 items-center gap-3 pr-3 text-left">
                       <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-                        {s.impact === "High" ? <AlertTriangle className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
+                        {s.impact === "High" ? (
+                          <AlertTriangle className="h-3.5 w-3.5" />
+                        ) : (
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                        )}
                       </span>
                       <span className="text-sm font-semibold text-foreground">{s.title}</span>
-                      <span className={`ml-auto rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${tone}`}>{s.impact}</span>
+                      <span
+                        className={`ml-auto rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${tone}`}
+                      >
+                        {s.impact}
+                      </span>
                     </div>
                   </AccordionTrigger>
-                  <AccordionContent className="text-sm text-muted-foreground">{s.desc}</AccordionContent>
+                  <AccordionContent className="text-sm text-muted-foreground">
+                    {s.desc}
+                  </AccordionContent>
                 </AccordionItem>
               );
             })}
@@ -255,30 +506,39 @@ function ReportPage() {
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-br from-primary to-rose-500 p-8 text-white pin-shadow">
           <div>
             <h3 className="font-display text-2xl font-bold">Ready to redesign with AI?</h3>
-            <p className="text-sm text-white/85">Generate a ready‑to‑use Lovable prompt from this report.</p>
+            <p className="text-sm text-white/85">
+              Generate a ready‑to‑use prompt from this report.
+            </p>
           </div>
-          <Button className="btn-pill bg-white text-primary hover:bg-white/90">
-            Generate Lovable Prompt <ArrowRight className="ml-2 h-4 w-4" />
+          <Button
+            className="btn-pill bg-white text-primary hover:bg-white/90"
+            onClick={generateLovablePrompt}
+          >
+            Generate Prompt <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         </div>
 
         <div className="mt-6 text-center">
-          <Link to="/dashboard" className="text-sm text-muted-foreground hover:text-foreground">← Back to dashboard</Link>
+          <Link to="/dashboard" className="text-sm text-muted-foreground hover:text-foreground">
+            ← Back to dashboard
+          </Link>
         </div>
       </main>
-      <Footer />
     </div>
   );
 }
 
-function VerticalBar({ cat, delay }: { cat: typeof categories[number]; delay: number }) {
+function VerticalBar({
+  cat,
+  delay,
+}: {
+  cat: ReturnType<typeof createCategoryData>[number];
+  delay: number;
+}) {
   const Icon = cat.icon;
   const toneRing =
-    cat.score >= 85 ? "ring-emerald-200" :
-    cat.score >= 70 ? "ring-amber-200" : "ring-rose-200";
-  const dot =
-    cat.score >= 85 ? "bg-emerald-500" :
-    cat.score >= 70 ? "bg-amber-500" : "bg-rose-500";
+    cat.score >= 85 ? "ring-emerald-200" : cat.score >= 70 ? "ring-amber-200" : "ring-rose-200";
+  const dot = cat.score >= 85 ? "bg-emerald-500" : cat.score >= 70 ? "bg-amber-500" : "bg-rose-500";
 
   return (
     <motion.div
@@ -290,7 +550,10 @@ function VerticalBar({ cat, delay }: { cat: typeof categories[number]; delay: nu
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-xl bg-white ring-1 ring-[color:var(--border)]" style={{ color: cat.color }}>
+          <span
+            className="grid h-8 w-8 place-items-center rounded-xl bg-white ring-1 ring-[color:var(--border)]"
+            style={{ color: cat.color }}
+          >
             <Icon className="h-4 w-4" />
           </span>
           <div className="text-sm font-semibold text-foreground">{cat.label}</div>
@@ -307,15 +570,41 @@ function VerticalBar({ cat, delay }: { cat: typeof categories[number]; delay: nu
             viewport={{ once: true }}
             transition={{ delay: delay + 0.1, duration: 0.9, ease: "easeOut" }}
             className="absolute inset-x-0 bottom-0 rounded-full"
-            style={{ background: `linear-gradient(180deg, ${cat.color}, color-mix(in oklab, ${cat.color} 60%, white))` }}
+            style={{
+              background: `linear-gradient(180deg, ${cat.color}, color-mix(in oklab, ${cat.color} 60%, white))`,
+            }}
           />
           {/* grid ticks */}
           {[25, 50, 75].map((t) => (
-            <div key={t} className="absolute inset-x-0 border-t border-dashed border-black/5" style={{ bottom: `${t}%` }} />
+            <div
+              key={t}
+              className="absolute inset-x-0 border-t border-dashed border-black/5"
+              style={{ bottom: `${t}%` }}
+            />
           ))}
         </div>
+
+        {/* Y-axis labels for visibility */}
+        <div className="relative h-44 w-10 text-[11px] text-muted-foreground flex flex-col justify-end items-end mr-2">
+          {[100, 75, 50, 25, 0].map((v) => (
+            <div key={v} style={{ height: "0px" }} className="relative w-full" aria-hidden>
+              <span
+                className="absolute -right-2 transform translate-y-1/2"
+                style={{ bottom: `${v}%` }}
+              >
+                {v}
+              </span>
+            </div>
+          ))}
+        </div>
+
         <div className="flex-1">
-          <div className="font-display text-3xl font-extrabold leading-none" style={{ color: cat.color }}>{cat.score}</div>
+          <div
+            className="font-display text-3xl font-extrabold leading-none"
+            style={{ color: cat.color }}
+          >
+            {cat.score}
+          </div>
           <div className="text-[10px] uppercase tracking-wider text-muted-foreground">/ 100</div>
         </div>
       </div>

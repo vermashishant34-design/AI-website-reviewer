@@ -32,20 +32,22 @@
   --color-ring: var(--ring);
   --color-neon: var(--neon);
   --color-neon-2: var(--neon-2);
-  --font-sans: 'Pin Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-display: 'Pin Sans', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans:
+    "Pin Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-display: "Pin Sans", -apple-system, "Helvetica Neue", Arial, sans-serif;
 }
 
 :root {
   /* Pinterest-inspired tokens */
   --radius: 1rem;
-  --background: oklch(0.985 0.005 80);          /* warm off-white #fbfbf9 */
-  --foreground: oklch(0.18 0.015 340);          /* #211922 ink */
+  --background: oklch(0.985 0.005 80); /* warm off-white #fbfbf9 */
+  --foreground: oklch(0.18 0.015 340); /* #211922 ink */
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.18 0.015 340);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.18 0.015 340);
-  --primary: oklch(0.58 0.23 27);               /* Pinterest red #e60023 */
+  --primary: oklch(0.58 0.23 27); /* Pinterest red #e60023 */
   --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.96 0.006 80);
   --secondary-foreground: oklch(0.18 0.015 340);
@@ -58,21 +60,27 @@
   --border: oklch(0.18 0.015 340 / 10%);
   --input: oklch(0.18 0.015 340 / 8%);
   --ring: oklch(0.58 0.23 27);
-  --neon: oklch(0.58 0.23 27);                  /* red accent */
-  --neon-2: oklch(0.42 0.16 270);               /* deep blue #2b48d4 */
+  --neon: oklch(0.58 0.23 27); /* red accent */
+  --neon-2: oklch(0.42 0.16 270); /* deep blue #2b48d4 */
 
   --gradient-primary: linear-gradient(180deg, oklch(0.62 0.23 27), oklch(0.54 0.23 27));
   --gradient-soft: linear-gradient(135deg, oklch(0.58 0.23 27 / 0.08), oklch(0.42 0.16 270 / 0.06));
-  --gradient-radial: radial-gradient(circle at 50% 0%, oklch(0.58 0.23 27 / 0.10), transparent 60%);
+  --gradient-radial: radial-gradient(circle at 50% 0%, oklch(0.58 0.23 27 / 0.1), transparent 60%);
   --shadow-glow: 0 8px 24px -8px oklch(0.58 0.23 27 / 0.35);
-  --shadow-card: 0 1px 2px oklch(0 0 0 / 0.04), 0 8px 24px -10px oklch(0 0 0 / 0.10);
+  --shadow-card: 0 1px 2px oklch(0 0 0 / 0.04), 0 8px 24px -10px oklch(0 0 0 / 0.1);
 }
 
-.dark { color-scheme: light; }
+.dark {
+  color-scheme: light;
+}
 
 @layer base {
-  * { border-color: var(--color-border); }
-  html { color-scheme: light; }
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    color-scheme: light;
+  }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
@@ -80,7 +88,14 @@
     font-size: 14px;
     -webkit-font-smoothing: antialiased;
   }
-  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; font-weight: 700; }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
 }
 
 @layer utilities {
@@ -105,16 +120,22 @@
     position: relative;
   }
   .gradient-border::before {
-    content: '';
-    position: absolute; inset: 0;
+    content: "";
+    position: absolute;
+    inset: 0;
     padding: 1px;
     border-radius: inherit;
     background: linear-gradient(135deg, oklch(0.58 0.23 27 / 0.4), oklch(0.42 0.16 270 / 0.3));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor; mask-composite: exclude;
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
     pointer-events: none;
   }
-  .glow { box-shadow: var(--shadow-glow); }
+  .glow {
+    box-shadow: var(--shadow-glow);
+  }
   .grid-bg {
     background-image:
       linear-gradient(oklch(0.18 0.015 340 / 0.04) 1px, transparent 1px),
@@ -123,7 +144,9 @@
     mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 40%, transparent 80%);
   }
   .pin-shadow {
-    box-shadow: 0 1px 2px oklch(0 0 0 / 0.06), 0 12px 32px -12px oklch(0 0 0 / 0.18);
+    box-shadow:
+      0 1px 2px oklch(0 0 0 / 0.06),
+      0 12px 32px -12px oklch(0 0 0 / 0.18);
   }
   .btn-pill {
     border-radius: 9999px;
@@ -131,22 +154,48 @@
 }
 
 @keyframes blob {
-  0%, 100% { transform: translate(0,0) scale(1); }
-  33% { transform: translate(40px,-30px) scale(1.1); }
-  66% { transform: translate(-30px,30px) scale(0.95); }
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(40px, -30px) scale(1.1);
+  }
+  66% {
+    transform: translate(-30px, 30px) scale(0.95);
+  }
 }
 @keyframes float-y {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-14px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
 }
 @keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
 @keyframes scan {
-  0% { transform: translateY(-100%); }
-  100% { transform: translateY(100%); }
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
 }
-.animate-blob { animation: blob 14s ease-in-out infinite; }
-.animate-float { animation: float-y 6s ease-in-out infinite; }
-.animate-scan { animation: scan 2.2s linear infinite; }
+.animate-blob {
+  animation: blob 14s ease-in-out infinite;
+}
+.animate-float {
+  animation: float-y 6s ease-in-out infinite;
+}
+.animate-scan {
+  animation: scan 2.2s linear infinite;
+}
