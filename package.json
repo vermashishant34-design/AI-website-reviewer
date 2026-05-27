@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
+    "postbuild": "node postbuild.js",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "vercel-build": "npx playwright install chromium && npm run build",
