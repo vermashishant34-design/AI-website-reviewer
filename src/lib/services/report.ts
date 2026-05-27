@@ -54,7 +54,7 @@ export async function processReportPipeline(reportId: string, url: string, userI
     details: {
       lighthouse: lighthouseAudit.details,
       screenshots: screenshotUrls,
-    },
+    } as any,
   });
 
   const overall = computeOverallScore(scores);

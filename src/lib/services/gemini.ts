@@ -59,7 +59,7 @@ Return two sections labeled "Insights" and "Recommendations". Keep each section 
 
     const payload = await response.json();
     const text = payload?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
-    const parts = text.split(/\n\s*Recommendations\b[:\s]*/i).map((section) => section.trim());
+    const parts = text.split(/\n\s*Recommendations\b[:\s]*/i).map((section: string) => section.trim());
     const insights = parts[0] || text;
     const recommendations = parts.slice(1).join(" ").trim() || insights;
 
