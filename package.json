@@ -6,11 +6,8 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
-    "postbuild": "node postbuild.js",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
-    "vercel-build": "npm run build",
-    "pages:build": "npm run build",
     "lint": "eslint .",
     "format": "prettier --write ."
   },
