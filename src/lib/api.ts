@@ -59,7 +59,7 @@ async function requireAuth(request: Request) {
       full_name: user.user_metadata?.full_name as string | undefined,
       avatar_url: user.user_metadata?.avatar_url as string | undefined,
     },
-  });
+  } as any);
   return { user, token };
 }
 

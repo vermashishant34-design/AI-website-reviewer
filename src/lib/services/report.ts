@@ -8,12 +8,7 @@ import {
   recordSubscriptionUsage,
 } from "../db";
 
-function computeOverallScore(scores: {
-  ux: number;
-  seo: number;
-  accessibility: number;
-  performance: number;
-}) {
+function computeOverallScore(scores: any) {
   return Math.round((scores.ux + scores.seo + scores.accessibility + scores.performance) / 4);
 }
 

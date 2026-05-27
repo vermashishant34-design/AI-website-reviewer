@@ -17,11 +17,7 @@ function getMockGeminiAnalysis(url: string): GeminiAnalysis {
   };
 }
 
-export async function generateGeminiAnalysis(options: {
-  websiteUrl: string;
-  lighthouseSummary: string;
-  screenshots: string[];
-}) {
+export async function generateGeminiAnalysis(options: any) {
   try {
     const prompt = `You are the AI reviewer for a website audit platform.
 Provide a concise UX summary and prioritized recommendations for the website ${options.websiteUrl}.
