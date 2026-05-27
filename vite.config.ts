@@ -30,6 +30,9 @@ export default defineConfig((env) => {
     },
     vite: {
       define: envDefine,
+      build: {
+        chunkSizeWarningLimit: 2000,
+      },
     },
   };
 });
