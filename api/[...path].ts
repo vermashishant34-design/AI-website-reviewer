@@ -8,9 +8,9 @@ function buildRequest(req: any): Request {
   for (const [key, value] of Object.entries(req.headers ?? {})) {
     if (!value) continue;
     if (Array.isArray(value)) {
-      value.forEach((item) => headers.append(key, item));
+      value.forEach((item) => headers.append(key, String(item)));
     } else {
-      headers.append(key, value);
+      headers.append(key, String(value));
     }
   }
 

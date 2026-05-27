@@ -49,7 +49,17 @@ async function requireAuth(request: Request) {
     throw { status: 401, message: "Unauthorized" };
   }
   const user = await getUserByToken(token);
-  await syncProfileFromAuth(user);
+  if (!user.email) {
+    throw { status: 401, message: "User email is missing" };
+  }
+  await syncProfileFromAuth({
+    id: user.id,
+    email: user.email,
+    user_metadata: {
+      full_name: user.user_metadata?.full_name as string | undefined,
+      avatar_url: user.user_metadata?.avatar_url as string | undefined,
+    },
+  });
   return { user, token };
 }
 

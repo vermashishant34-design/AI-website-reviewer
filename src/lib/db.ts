@@ -29,7 +29,7 @@ export async function syncProfileFromAuth(user: {
     avatar_url: user.user_metadata?.avatar_url ?? null,
     username: user.email?.split("@")[0] ?? null,
   };
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await (supabaseAdmin as any)
     .from("profiles")
     .upsert(insert, { onConflict: ["id"] })
     .select("*")
@@ -39,7 +39,7 @@ export async function syncProfileFromAuth(user: {
 }
 
 export async function getProfile(userId: string) {
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await (supabaseAdmin as any)
     .from("profiles")
     .select("*")
     .eq("id", userId)
@@ -49,7 +49,7 @@ export async function getProfile(userId: string) {
 }
 
 export async function updateProfile(userId: string, updates: Partial<UserProfile>) {
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await (supabaseAdmin as any)
     .from("profiles")
     .update({
       full_name: updates.full_name,
@@ -66,7 +66,7 @@ export async function updateProfile(userId: string, updates: Partial<UserProfile
 }
 
 export async function getSubscription(userId: string) {
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await (supabaseAdmin as any)
     .from("subscriptions")
     .select("*")
     .eq("user_id", userId)
@@ -76,7 +76,7 @@ export async function getSubscription(userId: string) {
 }
 
 export async function createReport(userId: string, websiteUrl: string) {
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await (supabaseAdmin as any)
     .from("reports")
     .insert({
       user_id: userId,
@@ -94,7 +94,7 @@ export async function updateReportStatus(
   status: ReportRow["status"],
   overallScore?: number,
 ) {
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await (supabaseAdmin as any)
     .from("reports")
     .update({
       status,
@@ -109,7 +109,7 @@ export async function updateReportStatus(
 }
 
 export async function getReportById(reportId: string, userId: string) {
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await (supabaseAdmin as any)
     .from("reports")
     .select("*")
     .eq("id", reportId)
@@ -120,7 +120,7 @@ export async function getReportById(reportId: string, userId: string) {
 }
 
 export async function getReportForViewer(reportId: string, userId: string) {
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await (supabaseAdmin as any)
     .from("reports")
     .select("*, analysis_results(*), screenshots(*)")
     .eq("id", reportId)
@@ -140,7 +140,7 @@ export async function listReports(
   limit = 50,
   offset = 0,
 ) {
-  let query = supabaseAdmin
+  let query = (supabaseAdmin as any)
     .from("reports")
     .select("*")
     .eq("user_id", userId)
@@ -166,7 +166,7 @@ export async function saveAnalysisResults(
     details?: Json | null;
   },
 ) {
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await (supabaseAdmin as any)
     .from("analysis_results")
     .insert({
       report_id: reportId,
@@ -185,7 +185,7 @@ export async function saveAnalysisResults(
 }
 
 export async function addScreenshot(reportId: string, imageUrl: string, deviceType: string) {
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await (supabaseAdmin as any)
     .from("screenshots")
     .insert({
       report_id: reportId,
@@ -201,7 +201,7 @@ export async function addScreenshot(reportId: string, imageUrl: string, deviceTy
 export async function recordSubscriptionUsage(userId: string) {
   const current = await getSubscription(userId);
   if (current) {
-    const { data, error } = await supabaseAdmin
+    const { data, error } = await (supabaseAdmin as any)
       .from("subscriptions")
       .update({ usage_count: current.usage_count + 1 })
       .eq("id", current.id)
@@ -210,7 +210,7 @@ export async function recordSubscriptionUsage(userId: string) {
     if (error) throw error;
     return data as SubscriptionRow;
   }
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await (supabaseAdmin as any)
     .from("subscriptions")
     .insert({
       user_id: userId,
