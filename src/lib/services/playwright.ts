@@ -1,40 +1,7 @@
-import { chromium } from "playwright";
-import { getServerEnv } from "../env";
-
 export type ScreenshotCapture = {
   deviceType: "desktop" | "mobile";
   buffer: Uint8Array;
 };
-
-async function capturePageScreenshot(
-  url: string,
-  viewport: { width: number; height: number },
-  deviceType: "desktop" | "mobile",
-) {
-  const env = getServerEnv();
-  if (env.PLAYWRIGHT_BROWSERS_PATH) {
-    process.env.PLAYWRIGHT_BROWSERS_PATH = env.PLAYWRIGHT_BROWSERS_PATH;
-  }
-
-  const browser = await chromium.launch({
-    headless: true,
-    args: ["--no-sandbox", "--disable-setuid-sandbox"],
-  });
-  try {
-    const context = await browser.newContext({ viewport });
-    const page = await context.newPage();
-    await page.goto(url, { waitUntil: "networkidle", timeout: 60000 });
-    await page.evaluate(() => {
-      window.scrollTo(0, 0);
-    });
-    return {
-      deviceType,
-      buffer: (await page.screenshot({ fullPage: true, type: "png" })) as Uint8Array,
-    };
-  } finally {
-    await browser.close();
-  }
-}
 
 function getMockScreenshots(): ScreenshotCapture[] {
   const mockBuffer = new Uint8Array([
@@ -53,12 +20,6 @@ function getMockScreenshots(): ScreenshotCapture[] {
 }
 
 export async function captureWebsiteScreenshots(url: string) {
-  try {
-    const desktop = await capturePageScreenshot(url, { width: 1440, height: 900 }, "desktop");
-    const mobile = await capturePageScreenshot(url, { width: 390, height: 844 }, "mobile");
-    return [desktop, mobile];
-  } catch (error) {
-    console.warn("Playwright screenshots failed, using mock data:", error);
-    return getMockScreenshots();
-  }
+  console.warn("Using mock screenshots for Cloudflare Workers compatibility");
+  return getMockScreenshots();
 }
