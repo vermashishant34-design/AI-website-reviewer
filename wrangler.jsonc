@@ -7,10 +7,15 @@
   "vars": {
     "NODE_ENV": "production",
     "PLAYWRIGHT_BROWSERS_PATH": "0",
+    "NEXT_PUBLIC_SUPABASE_URL": "https://jkhuyxdagajstmtxgbwf.supabase.co",
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpraHV5eGRhZ2Fqc3RtdHhnYndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk4NTM0NzQsImV4cCI6MjA5NTQyOTQ3NH0.dwNoot0s6TEvL62II-EVPOTkvk4ro9nD06UoCpmN2NE",
     "NEXT_PUBLIC_SUPABASE_STORAGE_BUCKET": "screenshots",
     "NEXT_PUBLIC_SITE_NAME": "Lumina AI",
+    "VITE_SUPABASE_URL": "https://jkhuyxdagajstmtxgbwf.supabase.co",
+    "VITE_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpraHV5eGRhZ2Fqc3RtdHhnYndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk4NTM0NzQsImV4cCI6MjA5NTQyOTQ3NH0.dwNoot0s6TEvL62II-EVPOTkvk4ro9nD06UoCpmN2NE",
     "VITE_SUPABASE_STORAGE_BUCKET": "screenshots",
-    "VITE_SITE_NAME": "Lumina AI"
+    "VITE_SITE_NAME": "Lumina AI",
+    "LIGHTHOUSE_API_KEY": "AIzaSyBsXEuLE5TFAo5__k_5PHTg3Cx_tVjvNQU"
   },
   "build": {
     "command": "npm run build"
